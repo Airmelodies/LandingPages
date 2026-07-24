@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBSIDIAN | High-Performance Fitness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 
+         * DESIGN TOKENS: OBSIDIAN FRACTURE & BIOLUMINESCENT VEIN 
+         * Physical Properties mapped to CSS Variables
+         */
+        :root {
+            /* Material Colors */
+            --obsidian-core: #050505;
+            --obsidian-surface: #121212;
+            --obsidian-highlight: #2a2a2a;
+            --magma-core: #ff4500;
+            --magma-glow: #ff6b00;
+            --metallic-ash: #a8a8a8;
+            --bone-white: #e0e0e0;
+
+            /* Physical Dimensions */
+            --fracture-width: 1px;
+            --grain-intensity: 0.4;
+            --glow-blur: 20px;
+            --stone-thickness: 4px;
+
+            /* Kinetic Physics */
+            --viscous-curve: cubic-bezier(0.25, 1, 0.5, 1); /* Slow start, heavy stop */
+            --fracture-snap: cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Slight overshoot */
+            
+            /* Typography as Mass */
+            --font-heading: 'Anton', sans-serif;
+            --font-body: 'Roboto Condensed', sans-serif;
+        }
+
+        /* RESET & BASE */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--obsidian-core);
+            color: var(--bone-white);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 
+         * GLOBAL TEXTURE LAYER 
+         * Simulates volcanic rock surface using SVG noise
+         */
+        .texture-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: var(--grain-intensity);
+            mix-blend-mode: overlay;
+        }
+
+        /* 
+         * TYPOGRAPHY PHYSICS 
+         * Headings act as heavy stone blocks; Body acts as etched info
+         */
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--bone-white);
+            position: relative;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            line-height: 0.9;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        h2 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            margin-bottom: 1rem;
+            /* Carved effect */
+            background: linear-gradient(180deg, var(--bone-white) 0%, var(--metallic-ash) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-weight: 300;
+            font-size: 1.1rem;
+            color: var(--metallic-ash);
+            max-width: 60ch;
+        }
+
+        /* 
+         * COMPONENT: BIOLUMINESCENT BUTTON 
+         * Glows from within like magma under pressure
+         */
+        .btn-magma {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: transparent;
+            color: var(--magma-core);
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            border: 1px solid var(--magma-core);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--viscous-curve);
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .btn-magma::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: var(--magma-core);
+            transition: left 0.4s var(--viscous-curve);
+            z-index: -1;
+        }
+
+        .btn-magma:hover {
+            color: var(--obsidian-core);
+            box-shadow: 0 0 30px var(--magma-glow), 0 0 60px var(--magma-core);
+            border-color: var(--magma-glow);
+        }
+
+        .btn-magma:hover::before {
+            left: 0;
+        }
+
+        /* 
+         * SECTION: HERO 
+         * The fracture reveals the core
+         */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000000 100%);
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            filter: grayscale(100%) contrast(120%);
+            z-index: 1;
+            transform: scale(1.1);
+            animation: breathe 10s infinite alternate;
+        }
+
+        @keyframes breathe {
+            from { transform: scale(1.1); }
+            to { transform: scale(1.2); }
+        }
+
+        .hero-content {
+            z-index: 2;
+            text-align: center;
+            position: relative;
+            mix-blend-mode: screen;
+        }
+
+        .hero-title {
+            margin-bottom: 2rem;
+            /* Fracture text effect */
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 98% 90%, 95% 85%, 90% 92%, 85% 85%, 80% 90%, 75% 85%, 70% 92%, 65% 85%, 60% 90%, 55% 85%, 50% 92%, 45% 85%, 40% 90%, 35% 85%, 30% 92%, 25% 85%, 20% 90%, 15% 85%, 10% 92%, 5% 85%, 2% 90%, 0 85%);
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--magma-glow);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 3rem;
+            text-shadow: 0 0 10px rgba(255, 69, 0, 0.5);
+        }
+
+        /* 
+         * SECTION: CURRICULUM (GOALS)
+         * Floating obsidian slabs
+         */
+        .section {
+            padding: 8rem 2rem;
+            position: relative;
+            border-top: 1px solid #222;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 4rem auto 0;
+        }
+
+        .card-obsidian {
+            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+            border: 1px solid #333;
+            padding: 3rem 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.6s var(--viscous-curve), border-color 0.6s ease;
+            /* Stone texture simulation */
+            box-shadow: 
+                inset 0 0 20px rgba(0,0,0,0.8),
+                0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card-obsidian::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 4px;
+            background: var(--magma-core);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s var(--fracture-snap);
+            box-shadow: 0 0 15px var(--magma-core);
+        }
+
+        .card-obsidian:hover {
+            transform: translateY(-10px);
+            border-color: var(--metallic-ash);
+        }
+
+        .card-obsidian:hover::after {
+            transform: scaleX(1);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            color: var(--magma-glow);
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 0 10px rgba(255, 69, 0, 0.4));
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--bone-white);
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--metallic-ash);
+            line-height: 1.6;
+        }
+
+        /* 
+         * SECTION: COACHES
+         * High contrast portraits with metallic borders
+         */
+        .coaches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1px; /* Gap creates the border via background */
+            background: #333; /* Border color */
+            border: 1px solid #333;
+            max-width: 1400px;
+            margin: 4rem auto 0;
+        }
+
+        .coach-card {
+            background: #0a0a0a;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            group: hover;
+        }
+
+        .coach-img-wrapper {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: #111;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #222;
+        }
+
+        .coach-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(110%);
+            transition: filter 0.4s ease, transform 0.6s var(--viscous-curve);
+        }
+
+        .coach-card:hover .coach-img {
+            filter: grayscale(0%) contrast(100%);
+            transform: scale(1.05);
+        }
+
+        .coach-name {
+            font-size: 1.4rem;
+            color: var(--bone-white);
+            margin-bottom: 0.5rem;
+        }
+
+        .coach-spec {
+            color: var(--magma-glow);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .coach-cert {
+            font-size: 0.8rem;
+            color: #555;
+            border-top: 1px solid #222;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* 
+         * SECTION: MEMBER STORIES (TRANSFORMATION)
+         * Data visualization as glowing veins
+         */
+        .story-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4rem;
+            max-width: 1200px;
+            margin: 4rem auto 0;
+            align-items: center;
+        }
+
+        .story-visual {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .story-image {
+            width: 100%;
+            filter: grayscale(100%);
+            border: 1px solid #333;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Glowing vein overlay */
+        .vein-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 30% 40%, rgba(255, 69, 0, 0.2) 0%, transparent 40%),
+                        radial-gradient(circle at 70% 60%, rgba(255, 69, 0, 0.15) 0%, transparent 30%);
+            mix-blend-mode: screen;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .story-data {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #222;
+            padding-bottom: 1rem;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            color: var(--metallic-ash);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            color: var(--magma-glow);
+            text-shadow: 0 0 20px rgba(255, 69, 0, 0.4);
+        }
+
+        .story-quote {
+            font-style: italic;
+            font-size: 1.4rem;
+            color: var(--bone-white);
+            border-left: 4px solid var(--magma-core);
+            padding-left: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* 
+         * SECTION: CTA
+         * The final fracture
+         */
+        .cta-section {
+            text-align: center;
+            background: linear-gradient(0deg, #000 0%, #111 100%);
+            padding: 10rem 2rem;
+            position: relative;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--magma-core), transparent);
+            opacity: 0.5;
+        }
+
+        /* 
+         * ANIMATION UTILITIES 
+         * Scroll-triggered reveal using IntersectionObserver logic
+         */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s var(--viscous-curve), transform 0.8s var(--viscous-curve);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* SVG Filter Definition Hidden */
+        .svg-filters {
+            position: absolute;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            h1 { font-size: 3.5rem; }
+            .grid-container { grid-template-columns: 1fr; }
+            .story-container { flex-direction: column; gap: 2rem; }
+            .stat-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .stat-value { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PHYSICAL TEXTURE LAYER -->
+    <svg class="svg-filters">
+        <defs>
+            <filter id="noise">
+                <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+                <feComponentTransfer>
+                    <feFuncA type="linear" slope="0.4" />
+                </feComponentTransfer>
+            </filter>
+            <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                <feMerge>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+        </defs>
+    </svg>
+    <div class="texture-overlay" style="filter: url(#noise);"></div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <!-- Placeholder for high-contrast B&W athletic image -->
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop" alt="Athletic intensity" class="hero-bg">
+        
+        <div class="hero-content reveal">
+            <h1 class="hero-title">FORGE YOUR<br>CORE</h1>
+            <p class="hero-subtitle">Professional Strength &bull; Community Belonging</p>
+            <a href="#book" class="btn-magma">Initiate Trial</a>
+        </div>
+    </section>
+
+    <!-- CURRICULUM SECTION -->
+    <section class="section" id="curriculum">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <h2 class="reveal">SELECT YOUR<br>TRAJECTORY</h2>
+            <div class="grid-container">
+                <!-- Goal 1 -->
+                <div class="card-obsidian reveal">
+                    <div class="card-icon">⚡</div>
+                    <h3 class="card-title">Hypertrophy</h3>
+                    <p class="card-desc">High-volume mechanical tension protocols designed to fracture muscle fibers and force adaptive growth. Pure mass construction.</p>
+                </div>
+                <!-- Goal 2 -->
+                <div class="card-obsidian reveal" style="transition-delay: 0.1s;">
+                    <div class="card-icon">🔥</div>
+                    <h3 class="card-title">Metabolic Strip</h3>
+                    <p class="card-desc">Thermogenic conditioning circuits. Burn away the non-essential. Reveal the dense structure underneath through high-intensity output.</p>
+                </div>
+                <!-- Goal 3 -->
+                <div class="card-obsidian reveal" style="transition-delay: 0.2s;">
+                    <div class="card-icon">🛡️</div>
+                    <h3 class="card-title">Structural Integrity</h3>
+                    <p class="card-desc">Functional mobility and core stabilization. Reinforce the foundation. Build a body that withstands pressure without fracturing.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COACH PROFILES -->
+    <section class="section" id="coaches">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <h2 class="reveal">THE ARCHITECTS</h2>
+            <p class="reveal" style="margin-bottom: 2rem;">Certified professionals. Former athletes. Your guides through the fracture.</p>
+            
+            <div class="coaches-grid">
+                <!-- Coach 1 -->
+                <div class="coach-card reveal">
+                    <div class="coach-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1567013127542-490d758e65d4?q=80&w=1974&auto=format&fit=crop" alt="Coach Sarah" class="coach-img">
+                    </div>
+                    <h3 class="coach-name">SARAH V.</h3>
+                    <span class="coach-spec">Strength & Conditioning</span>
+                    <p class="coach-cert">CSCS • Ex-Olympic Weightlifter • 10 Yrs Exp</p>
+                </div>
+                <!-- Coach 2 -->
+                <div class="coach-card reveal" style="transition-delay: 0.1s;">
+                    <div class="coach-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=2070&auto=format&fit=crop" alt="Coach Marcus" class="coach-img">
+                    </div>
+                    <h3 class="coach-name">MARCUS R.</h3>
+                    <span class="coach-spec">Hypertrophy Specialist</span>
+                    <p class="coach-cert">NASM-CPT • Bodybuilding Coach • Physiology Degree</p>
+                </div>
+                <!-- Coach 3 -->
+                <div class="coach-card reveal" style="transition-delay: 0.2s;">
+                    <div class="coach-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=1974&auto=format&fit=crop" alt="Coach Elena" class="coach-img">
+                    </div>
+                    <h3 class="coach-name">ELENA K.</h3>
+                    <span class="coach-spec">Mobility & Recovery</span>
+                    <p class="coach-cert">FRC • Yoga Alliance • Injury Prevention Expert</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MEMBER STORIES -->
+    <section class="section" id="stories">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <h2 class="reveal">EVIDENCE OF<br>TRANSFORMATION</h2>
+            
+            <div class="story-container reveal">
+                <div class="story-visual">
+                    <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9850b?q=80&w=2070&auto=format&fit=crop" alt="Member Transformation" class="story-image">
+                    <div class="vein-overlay"></div>
+                </div>
+                <div class="story-data">
+                    <div class="stat-row">
+                        <span class="stat-label">Body Fat Reduction</span>
+                        <span class="stat-value">-14%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Lean Mass Gain</span>
+                        <span class="stat-value">+8kg</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Duration</span>
+                        <span class="stat-value">12 Wks</span>
+                    </div>
+                    <blockquote class="story-quote">
+                        "I didn't just join a gym. I entered a forge. The community here doesn't let you cool down."
+                    </blockquote>
+                    <p style="margin-top: 1rem; color: #555;">— JAMES T., MEMBER SINCE 2023</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / BOOKING -->
+    <section class="cta-section" id="book">
+        <div class="reveal">
+            <h2 style="margin-bottom: 2rem;">BREAK THROUGH THE SURFACE</h2>
+            <p style="margin: 0 auto 3rem auto; color: var(--metallic-ash);">
+                Limited spots available for the upcoming cycle. Secure your trial session now.
+            </p>
+            <a href="#" class="btn-magma">BOOK TRIAL CLASS</a>
+        </div>
+    </section>
+
+    <footer style="padding: 4rem 2rem; border-top: 1px solid #222; text-align: center; color: #444; font-size: 0.8rem;">
+        <p>&copy; 2024 OBSIDIAN FITNESS STUDIOS. ALL RIGHTS RESERVED.</p>
+        <p style="margin-top: 1rem;">DESIGNED FOR PRESSURE.</p>
+    </footer>
+
+    <script>
+        /**
+         * INTERSECTION OBSERVER FOR SCROLL-DRIVEN REVEALS
+         * Simulates elements emerging from the dark/stone as user scrolls
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // Trigger when 15% visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        // Optional: Stop observing once revealed for performance
+                        // observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            const revealElements = document.querySelectorAll('.reveal');
+            revealElements.forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>

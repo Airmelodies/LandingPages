@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FORGE | High-End Fitness Studio</title>
+    <style>
+        :root {
+            /* Obsidian & Bioluminescent Design Tokens */
+            --obsidian-base: #0a0a0a;
+            --obsidian-surface: #121212;
+            --obsidian-crack: #1a1a1a;
+            --bioluminescent-core: #ff6b00;
+            --bioluminescent-glow: #ff8c33;
+            --metallic-silver: #c0c0c0;
+            --metallic-highlight: #e8e8e8;
+            
+            /* Physical Properties */
+            --fracture-depth: 0.8;
+            --glow-intensity: 0.6;
+            --stone-grain: 0.4;
+            --viscosity: 0.3;
+            
+            /* Typography Scale */
+            --font-heading: 'Anton', sans-serif;
+            --font-body: 'Roboto Condensed', sans-serif;
+            
+            /* Motion Physics */
+            --fracture-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --glow-pulse: cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--obsidian-base);
+            color: var(--metallic-silver);
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        /* SVG Filters for Physical Textures */
+        .physical-filters {
+            position: fixed;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        /* Global Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 107, 0, 0.2);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            color: var(--bioluminescent-core);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--metallic-silver);
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--bioluminescent-core);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: 
+                radial-gradient(ellipse at 30% 50%, rgba(255, 107, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 50%, rgba(192, 192, 192, 0.05) 0%, transparent 50%);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.4'/%3E%3C/svg%3E");
+            opacity: var(--stone-grain);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(3rem, 8vw, 6rem);
+            line-height: 0.9;
+            text-transform: uppercase;
+            color: var(--metallic-highlight);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 30px rgba(255, 107, 0, 0.3);
+            animation: fractureReveal 1.2s var(--fracture-timing) forwards;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+            color: var(--metallic-silver);
+            max-width: 600px;
+            animation: glowPulse 3s var(--glow-pulse) infinite alternate;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--bioluminescent-core), #ff4500);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.4);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(255, 107, 0, 0.6);
+        }
+
+        /* Curriculum Section */
+        .curriculum {
+            padding: 8rem 0;
+            background: var(--obsidian-surface);
+            position: relative;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            text-transform: uppercase;
+            color: var(--metallic-highlight);
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--bioluminescent-core);
+            box-shadow: 0 0 10px var(--bioluminescent-core);
+        }
+
+        .program-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .program-card {
+            background: var(--obsidian-crack);
+            padding: 2.5rem;
+            border-left: 4px solid var(--bioluminescent-core);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--fracture-timing);
+        }
+
+        .program-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 107, 0, 0.1), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .program-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 0 30px rgba(255, 107, 0, 0.2);
+        }
+
+        .program-card:hover::before {
+            opacity: 1;
+        }
+
+        .program-card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            color: var(--metallic-highlight);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .program-card p {
+            color: var(--metallic-silver);
+            line-height: 1.6;
+        }
+
+        /* Coach Profiles */
+        .coaches {
+            padding: 8rem 0;
+            background: var(--obsidian-base);
+        }
+
+        .coach-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+        }
+
+        .coach-card {
+            background: var(--obsidian-surface);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.4s var(--fracture-timing);
+        }
+
+        .coach-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .coach-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(45deg, #1a1a1a, #2a2a2a);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coach-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 107, 0, 0.2), transparent 30%),
+                radial-gradient(circle at 80% 20%, rgba(192, 192, 192, 0.1), transparent 30%);
+        }
+
+        .coach-info {
+            padding: 2rem;
+        }
+
+        .coach-info h3 {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            color: var(--metallic-highlight);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .coach-specialty {
+            color: var(--bioluminescent-core);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .coach-credentials {
+            color: var(--metallic-silver);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Member Stories */
+        .stories {
+            padding: 8rem 0;
+            background: var(--obsidian-surface);
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .story-card {
+            background: var(--obsidian-crack);
+            padding: 3rem;
+            position: relative;
+            border: 1px solid rgba(255, 107, 0, 0.2);
+        }
+
+        .story-card::before {
+            content: '"';
+            position: absolute;
+            top: 1rem;
+            left: 1.5rem;
+            font-size: 4rem;
+            color: var(--bioluminescent-core);
+            font-family: serif;
+            opacity: 0.5;
+        }
+
+        .story-content {
+            margin-top: 2rem;
+        }
+
+        .story-content h3 {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            color: var(--metallic-highlight);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .story-content p {
+            color: var(--metallic-silver);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .transformation-stats {
+            display: flex;
+            gap: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(192, 192, 192, 0.2);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            color: var(--bioluminescent-core);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--metallic-silver);
+            text-transform: uppercase;
+        }
+
+        /* Booking Section */
+        .booking {
+            padding: 8rem 0;
+            background: var(--obsidian-base);
+            text-align: center;
+        }
+
+        .booking-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .booking h2 {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: var(--metallic-highlight);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .booking p {
+            color: var(--metallic-silver);
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--obsidian-surface);
+            padding: 4rem 0 2rem;
+            border-top: 1px solid rgba(255, 107, 0, 0.2);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h4 {
+            font-family: var(--font-heading);
+            color: var(--metallic-highlight);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--metallic-silver);
+            line-height: 1.8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a:hover {
+            color: var(--bioluminescent-core);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(192, 192, 192, 0.1);
+            color: var(--metallic-silver);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fractureReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+                filter: blur(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes glowPulse {
+            0% {
+                text-shadow: 0 0 10px rgba(255, 107, 0, 0.2);
+            }
+            100% {
+                text-shadow: 0 0 30px rgba(255, 107, 0, 0.6);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .program-grid,
+            .coach-grid,
+            .story-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 0 1rem;
+            }
+        }
+
+        /* Scroll-triggered animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s var(--fracture-timing);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Physical Texture Filters -->
+    <svg class="physical-filters">
+        <defs>
+            <filter id="obsidianTexture">
+                <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="bioluminescentGlow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-content">
+            <div class="logo">FORGE</div>
+            <ul class="nav-links">
+                <li><a href="#curriculum">Programs</a></li>
+                <li><a href="#coaches">Coaches</a></li>
+                <li><a href="#stories">Stories</a></li>
+                <li><a href="#booking">Book Trial</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Forge Your<br>Legacy</h1>
+                <p>Where obsidian strength meets bioluminescent energy. Join a community of athletes who refuse to break under pressure.</p>
+                <a href="#booking" class="cta-button">Start Your Transformation</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Curriculum Section -->
+    <section id="curriculum" class="curriculum">
+        <div class="container">
+            <h2 class="section-title reveal">Training Programs</h2>
+            <div class="program-grid">
+                <div class="program-card reveal">
+                    <h3>Muscle Architecture</h3>
+                    <p>Scientific hypertrophy training designed to build dense, functional muscle mass. Progressive overload meets biomechanical precision.</p>
+                </div>
+                <div class="program-card reveal">
+                    <h3>Fat Combustion</h3>
+                    <p>High-intensity metabolic conditioning that transforms your body into a fat-burning furnace. Sustainable results through strategic intensity.</p>
+                </div>
+                <div class="program-card reveal">
+                    <h3>Performance Foundation</h3>
+                    <p>Build unbreakable movement patterns and core stability. Athletic performance starts with a foundation forged in proper mechanics.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Coach Profiles -->
+    <section id="coaches" class="coaches">
+        <div class="container">
+            <h2 class="section-title reveal">Elite Coaches</h2>
+            <div class="coach-grid">
+                <div class="coach-card reveal">
+                    <div class="coach-image"></div>
+                    <div class="coach-info">
+                        <h3>Marcus Steel</h3>
+                        <div class="coach-specialty">Strength & Conditioning</div>
+                        <div class="coach-credentials">
+                            Former Olympic weightlifter • CSCS certified • 15+ years coaching elite athletes
+                        </div>
+                    </div>
+                </div>
+                <div class="coach-card reveal">
+                    <div class="coach-image"></div>
+                    <div class="coach-info">
+                        <h3>Elena Void</h3>
+                        <div class="coach-specialty">Metabolic Conditioning</div>
+                        <div class="coach-credentials">
+                            CrossFit Games competitor • NASM-CPT • Specializes in fat loss transformations
+                        </div>
+                    </div>
+                </div>
+                <div class="coach-card reveal">
+                    <div class="coach-image"></div>
+                    <div class="coach-info">
+                        <h3>Derek Iron</h3>
+                        <div class="coach-specialty">Movement Mechanics</div>
+                        <div class="coach-credentials">
+                            Physical therapist background • FMS Level 3 • Injury prevention specialist
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Member Stories -->
+    <section id="stories" class="stories">
+        <div class="container">
+            <h2 class="section-title reveal">Transformation Stories</h2>
+            <div class="story-grid">
+                <div class="story-card reveal">
+                    <div class="story-content">
+                        <h3>Sarah's Renaissance</h3>
+                        <p>"After years of generic gym routines, FORGE gave me purpose. The coaches didn't just train my body—they forged my mindset. I'm stronger than I ever imagined."</p>
+                        <div class="transformation-stats">
+                            <div class="stat">
+                                <span class="stat-value">-25lbs</span>
+                                <span class="stat-label">Fat Lost</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">+40lbs</span>
+                                <span class="stat-label">Strength Gain</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">12</span>
+                                <span class="stat-label">Months</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="story-card reveal">
+                    <div class="story-content">
+                        <h3>Mike's Resurrection</h3>
+                        <p>"At 45, I thought my athletic days were over. The team at FORGE proved me wrong. Their systematic approach rebuilt my confidence and my physique."</p>
+                        <div class="transformation-stats">
+                            <div class="stat">
+                                <span class="stat-value">-30lbs</span>
+                                <span class="stat-label">Weight Loss</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">15%</span>
+                                <span class="stat-label">Body Fat</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">18</span>
+                                <span class="stat-label">Months</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="booking">
+        <div class="container">
+            <div class="booking-content reveal">
+                <h2>Begin Your Forge</h2>
+                <p>Experience the difference of training in an environment where every element is designed for peak performance. Your transformation starts with a single session.</p>
+                <a href="#" class="cta-button">Book Free Trial Class</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>FORGE Studio</h4>
+                    <p>Where strength meets community. Professional training for those who refuse to settle.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Location</h4>
+                    <p>123 Iron Street<br>Metal District, MD 21000</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Phone: (555) FORGE-NOW</p>
+                    <p>Email: train@forgestudio.com</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Hours</h4>
+                    <p>Mon-Fri: 5AM - 10PM</p>
+                    <p>Sat-Sun: 6AM - 8PM</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 FORGE Fitness Studio. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Intersection Observer for scroll-triggered animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add subtle parallax effect to hero section
+        window.addEventListener('scroll', () => {
+            const hero = document.querySelector('.hero');
+            const scrolled = window.pageYOffset;
+            hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+        });
+    </script>
+</body>
+</html>
